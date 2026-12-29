@@ -1,0 +1,5 @@
+string x = "Hello World!"
+
+u8 main = () {
+    return 0
+}
