@@ -26,9 +26,9 @@ static const u8 keyword_lengths[LONGEST_KEYWORD][KEYWORD_AMOUNT] = {
     {},
     {},
     {FOR},
-    {CASE, ELSE},
+    {CASE, ELSE, SELF, ENUM},
     {WHILE, BREAK},
-    {SWITCH, RETURN},
+    {SWITCH, RETURN, IMPORT},
     {DEFAULT},
     {CONTINUE},
     {},
@@ -38,7 +38,10 @@ static const char *keywords[256] = {
     [WHILE] = "while",   [FOR] = "for",   [CONTINUE] = "continue",
     [BREAK] = "break",   [ELSE] = "else", [RETURN] = "return",
     [SWITCH] = "switch", [CASE] = "case", [DEFAULT] = "default",
+    [SELF] = "self",     [ENUM] = "enum", [IMPORT] = "import",
 };
+
+static b8 lex_identifier_allowed(char c) { return isalnum(c) || c == '_'; }
 
 char lex_peek(Lexer *lex, u32 amt) { return lex->src[lex->ptr + amt]; }
 
@@ -58,29 +61,32 @@ void lex_skip_whitespace(Lexer *lex) {
         lex_advance(lex, 1);
 }
 
-void lex_skip_comments(Lexer *lex) {
+b8 lex_skip_comments(Lexer *lex) {
     if (lex->ptr < lex->len && lex_peek(lex, 0) == '/') {
         switch (lex_peek(lex, 1)) {
         case '/':
             while (lex->ptr < lex->len && lex_peek(lex, 0) != '\n')
                 lex_advance(lex, 1);
+            return 1;
         case '*':
+            lex_advance(lex, 1);
             while (lex->ptr < lex->len &&
-                   !(lex_peek(lex, 0) != '*' && lex_peek(lex, 1) == '/')) {
+                   !(lex_peek(lex, 0) == '*' && lex_peek(lex, 1) == '/')) {
                 lex_advance(lex, 1);
             }
-            if (lex->ptr < lex->len)
-                lex_advance(lex, 1);
+            lex_advance(lex, 2);
+            return 1;
         }
     }
+    return 0;
 }
 
 Token lex_next_token(Lexer *lex) {
-    lex_skip_whitespace(lex);
-    lex_skip_comments(lex);
+    do {
+        lex_skip_whitespace(lex);
+    } while (lex_skip_comments(lex));
 
     Token token = {.line = lex->line, .col = lex->col};
-
     if (lex->ptr >= lex->len) {
         token.name = EOF;
         return token;
@@ -253,6 +259,8 @@ Token lex_next_token(Lexer *lex) {
         TOKEN(COMMA, TC_SEPERATOR);
     case '.':
         TOKEN(PERIOD, TC_SEPERATOR);
+    case ':':
+        TOKEN(COLON, TC_SEPERATOR);
 
     case '"':
     case '\'':
@@ -385,14 +393,12 @@ Token lex_next_token(Lexer *lex) {
                     lex_advance(lex, 1);
 
                     while (lex->ptr < lex->len) {
-                        u64 new = num;
                         char c = lex_peek(lex, 0);
                         if (c == '_') {
                             if (was_underscore)
                                 error("nhk.lexer:%d:%d invalid number (can't "
                                       "have 2 underscores back to back)\n",
                                       token.line, token.col);
-                            was_underscore = 1;
                             was_underscore = 1;
                             lex_advance(lex, 1);
                             continue;
@@ -403,18 +409,19 @@ Token lex_next_token(Lexer *lex) {
                         if (n == 0 && c != '0')
                             break;
 
-                        new = (num * 16) + n;
+                        u64 new = (num * 16) + n;
 
                         if (new < num)
                             num = BIG_UNSIGNED;
                         else
                             num = new;
+
+                        lex_advance(lex, 1);
                     }
                     if (was_underscore)
                         error("nhk.lexer:%d:%d invalid number (can't end with "
                               "an underscore)\n",
                               token.line, token.col);
-                    token.name = NUMBER;
                     token.name = NUMBER;
                     token.num = num;
                     return token;
@@ -520,7 +527,7 @@ Token lex_next_token(Lexer *lex) {
 
         for (u32 i = 0; i < lex->len - lex->ptr; i++) {
             char c = lex_peek(lex, i);
-            if (!isalnum(c)) {
+            if (!lex_identifier_allowed(c)) {
                 kwlen = i;
                 break;
             }

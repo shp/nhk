@@ -1,0 +1,19 @@
+u32 b = 1_000_000_000
+f32 c = 1.42e5
+d = 0xFF
+e = 0b10101 + 10
+
+
+// Single line comment
+
+/*
+
+Hello World!!!!!!
+Multi line comment
+
+*/
+
+enum Code = {
+    Success,
+    Error
+}

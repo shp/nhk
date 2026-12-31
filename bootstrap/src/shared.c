@@ -128,7 +128,8 @@ char *get_token(Token *token) {
         return combine_token_str(token_operators[token->tc], -1, ",", -1);
     case PERIOD:
         return combine_token_str(token_operators[token->tc], -1, ".", -1);
-
+    case COLON:
+        return combine_token_str(token_operators[token->tc], -1, ":", -1);
     case STRING:
         return combine_token_str(token_operators[token->tc], -1,
                                  token->str.data, token->str.len);
@@ -159,6 +160,12 @@ char *get_token(Token *token) {
         return combine_token_str(token_operators[token->tc], -1, "case", -1);
     case DEFAULT:
         return combine_token_str(token_operators[token->tc], -1, "default", -1);
+    case SELF:
+        return combine_token_str(token_operators[token->tc], -1, "self", -1);
+    case ENUM:
+        return combine_token_str(token_operators[token->tc], -1, "enum", -1);
+    case IMPORT:
+        return combine_token_str(token_operators[token->tc], -1, "import", -1);
     }
 }
 

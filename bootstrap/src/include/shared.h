@@ -1,6 +1,8 @@
 #ifndef SHARED_H_
 #define SHARED_H_
 
+#define _CRT_SECURE_NO_WARNINGS
+
 #include <stdint.h>
 
 typedef uint8_t b8;
@@ -26,7 +28,7 @@ typedef enum {
     TOKEN_UNKNOWN = 0,
     IDENTIFIER,
 
-    // Operators (2-35)
+    // Operators
     PLUS,           // + (check for increment)
     PLUSASSIGN,     // +=
     INCREMENT,      // ++
@@ -64,7 +66,7 @@ typedef enum {
     BITWISE_LEFTSHIFTASSIGN,  // <<=
     LESS_THAN_EQUAL,          // <=
 
-    // Seperators (35-43)
+    // Seperators
     LEFT_PAREN,
     RIGHT_PAREN,
     LEFT_BRACE,
@@ -74,13 +76,14 @@ typedef enum {
     SEMICOLON,
     COMMA,
     PERIOD,
+    COLON,
 
-    // Literals (44-46)
+    // Literals
     STRING,
     NUMBER, // have support for 0b 0x e _
     FLOAT,
 
-    // Keywords (47-55)
+    // Keywords
     WHILE,
     FOR,
     CONTINUE,
@@ -89,7 +92,11 @@ typedef enum {
     RETURN,
     SWITCH,
     CASE,
-    DEFAULT
+    DEFAULT,
+    SELF,
+    ENUM,
+    IMPORT
+
 } TokenName;
 
 typedef struct {

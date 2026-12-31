@@ -13,7 +13,7 @@ typedef struct {
 
 char lex_peek(Lexer *lex, u32 amt);
 void lex_skip_whitespace(Lexer *lex);
-void lex_skip_comments(Lexer *lex);
+b8 lex_skip_comments(Lexer *lex);
 void lex_advance(Lexer *lex, u32 amt);
 Token lex_next_token(Lexer *lex);
 

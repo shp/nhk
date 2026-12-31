@@ -1,5 +1,197 @@
-string x = "Hello World!"
+import "stdlib.nhk"{println, typeof, va, copy}
 
-u8 main = () {
-    return 0
+string a = "Hello World!"
+u32 b = 1_000_000_000
+f32 c = 1.42e5
+d = 0xFF
+e = 0b10101 + 10
+
+
+// Single line comment
+
+/*
+
+Hello World!!!!!!
+Multi line comment
+
+*/
+
+enum Code = {
+    Success,
+    Error
+}
+
+enum Squares = (u32 num){ return num * num } = {
+    One = 1,
+    Two,
+    Three,
+    Four,
+    Five,
+    Six
+}
+
+enum Flags = (num){ return 1 << num } = {
+    FlagOne,
+    FlagTwo,
+    FlagThree,
+    FlagFour,
+    FlagFive
+}
+
+struct Array<T = u32> = {
+    T* data,
+    u32 len = 0,
+    u32 cap = 0,
+
+    void foreach = (lambda){
+        for (int i = 0; i < self.len; i++) {
+            lambda(data[i])
+        }
+    }
+}
+
+struct Vec2<T<Integer> = i32>  = {
+    T x, T y,
+
+    void constructor = (T x = 0, T y = 0) {
+        self.x = x
+        self.y = y
+    }
+
+    Vec2 operator+ = (Vec2 rhs) {
+        return (Vec2){
+            .x = self.x + rhs.x,
+            .y = self.y + rhs.y
+        }
+    }
+    
+    Vec2 operator+ = (T rhs) {
+        return (Vec2){
+            .x = self.x + rhs,
+            .y = self.y + rhs
+        }
+    }
+
+    Vec2 operator- = (Vec2 rhs) {
+        return (Vec2){
+            .x = self.x - rhs.x,
+            .y = self.y - rhs.y 
+        }
+    }
+    
+    Vec2 operator* = (Vec2 rhs) {
+        return (Vec2){
+            .x = self.x * rhs.x,
+            .y = self.y * rhs.y
+        }
+    }
+
+    Vec2 operator/ = (Vec2 rhs) {
+        return (Vec2){
+            .x = self.x / rhs.x,
+            .y = self.y / rhs.y 
+        }
+    }
+    Vec2 operator% = (Vec2 rhs) {
+        return (Vec2){
+            .x = self.x % rhs.x,
+            .y = self.y % rhs.y 
+        }
+    }
+
+    Vec2 operator**(Vec2 rhs) {
+        return (Vec2){
+            .x = self.x ** rhs.x,
+            .y = self.y ** rhs.y 
+        }
+    } 
+    
+    void operator+= = (Vec2 rhs) {
+        self.x += rhs.x
+        self.y += rhs.y
+    }
+    
+    void operator+= = (T rhs) {
+        self.x += rhs
+        self.y += rhs
+    }
+
+}
+
+cool_function = (u32 arg1 = 0, u32 arg2 = 0, u32 arg3 = 0, u32 arg4 = 0) {
+    return arg1 + arg2 + arg3 + arg4
+}
+
+T other_function<T<Integer>> = (T arg1) {
+    while (arg1 > 0) {
+        arg1--;
+    }
+
+    for (i = 0; i < Squares.Six; i++)
+        arg1 += i
+    
+    Array cool_array;
+
+
+    switch (arg1) {
+        case >= 0 && <= 94:
+            break
+        case 95:
+            arg1 += 100
+            break
+        case 96:
+            arg1 += 150
+        case > 96:
+            arg1 += 300
+        default:
+            arg1 += 200
+    }
+
+    for (int i = 0; i < 100; i++) {
+        for (int j = 0; j < 100; j++) {
+            if (i + j == 140)
+                break 1
+            arg1++
+        }
+    }
+
+    arg1 += cool_function(.arg2 = b, 50)
+    
+    return arg1 + 100
+}
+
+
+u8 third_function = () = Code.Error
+
+fourth_function = (va varg) {
+    return fifth_function(varg.unpack())
+}
+
+u64 fifth_function<T<Integer>> = (T x, va<T> varg) {
+    varg.foreach((T element){
+        x += element
+    })
+    return x
+}
+
+sixth_function = (va varg) {
+    println("Variadic Count: {}", varg.len)
+    varg.foreach((v){
+        println("Value: {}, Type: {}", v, typeof(v))
+    })
+}
+
+u8 main = (Array<string> args) = Code.Success {
+    x = other_function(third_function())
+
+    fourth_function(x, 100, 200, 132123)
+
+    sixth_function(x, "100", "200", Array({100, 200, 300}))
+
+    Vec2 v1;
+
+    Vec2 v2 = copy(v1) += 200;
+
+    println("V1: {.x = {}, .y = {}}", v1.x, v1.y)
+    println("V2: {.x = {}, .y = {}}", v2.x, v2.y)
 }
